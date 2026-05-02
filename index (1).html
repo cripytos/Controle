@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NOSSO CONTROLE</title>
+    
+    <!-- Referência para o ícone do APK -->
+    <link rel="icon" type="image/jpeg" href="maikel.jpeg">
+    <link rel="apple-touch-icon" href="maikel.jpeg">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --card: #1c1c1e;
+            --primary: #34c759; /* Verde estilo iOS/Moderno */
+            --text: #ffffff;
+            --danger: #ff3b30;
+            --accent: #007aff;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: env(safe-area-inset-top) 15px 20px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Container arredondado padrão App */
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--card);
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            margin-top: 10px;
+        }
+
+        .header { 
+            text-align: center; 
+            margin-bottom: 20px;
+        }
+
+        h1 { 
+            color: var(--primary); 
+            margin: 0; 
+            font-size: 26px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        /* Calculadora embutida */
+        .calc-box {
+            background: #2c2c2e;
+            padding: 12px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        .calc-display {
+            width: 100%;
+            background: #1c1c1e;
+            color: var(--primary);
+            text-align: right;
+            padding: 12px;
+            font-size: 28px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+            min-height: 50px;
+            border: 1px solid #3a3a3c;
+        }
+        .calc-btns {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .calc-btns button {
+            padding: 16px;
+            border-radius: 15px;
+            border: none;
+            background: #3a3a3c;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        .calc-btns button:active { background: #48484a; }
+
+        /* Campos de Entrada */
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            border: 1px solid #3a3a3c;
+            background: #2c2c2e;
+            color: white;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+        .btn-save { background: var(--primary); }
+        .btn-pdf { background: var(--accent); margin-top: 15px; }
+        .btn-clear { background: transparent; color: var(--danger); font-size: 13px; margin-top: 10px; }
+
+        /* Estilo da Listagem */
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2c2c2e;
+            padding: 14px;
+            margin: 8px 0;
+            border-radius: 15px;
+        }
+        .item-info { display: flex; flex-direction: column; }
+        .item-date { font-size: 11px; color: #8e8e93; }
+        .item-price { font-weight: bold; color: var(--primary); }
+
+        .total-box {
+            text-align: right;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 15px 5px;
+            color: var(--primary);
+            border-top: 1px solid #3a3a3c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>NOSSO CONTROLE</h1>
+    </div>
+
+    <!-- Calculadora -->
+    <div class="calc-box">
+        <div id="display" class="calc-display">0</div>
+        <div class="calc-btns">
+            <button onclick="clearCalc()" style="color:var(--danger)">C</button>
+            <button onclick="press('/')">÷</button>
+            <button onclick="press('*')">×</button>
+            <button onclick="press('-')">-</button>
+            <button onclick="press('7')">7</button>
+            <button onclick="press('8')">8</button>
+            <button onclick="press('9')">9</button>
+            <button onclick="press('+')">+</button>
+            <button onclick="press('4')">4</button>
+            <button onclick="press('5')">5</button>
+            <button onclick="press('6')">6</button>
+            <button onclick="calculate()" style="grid-row: span 2; background:var(--primary)">=</button>
+            <button onclick="press('1')">1</button>
+            <button onclick="press('2')">2</button>
+            <button onclick="press('3')">3</button>
+            <button onclick="press('0')" style="grid-column: span 2;">0</button>
+            <button onclick="press('.')">.</button>
+        </div>
+    </div>
+
+    <!-- Registro -->
+    <input type="text" id="nome" placeholder="O que comprou?">
+    <input type="number" id="valor" placeholder="Quanto custou? (R$)">
+    <input type="date" id="data">
+    <button class="btn-action btn-save" onclick="salvar()">REGISTRAR AGORA</button>
+
+    <!-- Resumo Visível -->
+    <div id="pdf-area">
+        <h3 style="margin: 20px 0 10px 5px; font-size: 18px;">Histórico do Casal</h3>
+        <div id="lista"></div>
+        <div id="total" class="total-box">Total: R$ 0,00</div>
+    </div>
+
+    <button class="btn-action btn-pdf" onclick="gerarPDF()">GERAR PDF PARA WHATSAPP</button>
+    <button class="btn-action btn-clear" onclick="limparTudo()">Apagar todos os dados</button>
+</div>
+
+<script>
+    let expression = "";
+    function press(val) { expression += val; document.getElementById('display').innerText = expression; }
+    function clearCalc() { expression = ""; document.getElementById('display').innerText = "0"; }
+    function calculate() {
+        try { expression = eval(expression).toString(); document.getElementById('display').innerText = expression; }
+        catch { document.getElementById('display').innerText = "Erro"; expression = ""; }
+    }
+
+    document.getElementById('data').valueAsDate = new Date();
+
+    function salvar() {
+        const nome = document.getElementById('nome').value;
+        const valor = document.getElementById('valor').value;
+        const data = document.getElementById('data').value;
+        if(!nome || !valor) return;
+
+        const item = { nome, valor: parseFloat(valor), data };
+        const itens = JSON.parse(localStorage.getItem('nosso_controle_db') || '[]');
+        itens.unshift(item);
+        localStorage.setItem('nosso_controle_db', JSON.stringify(itens));
+        document.getElementById('nome').value = "";
+        document.getElementById('valor').value = "";
+        render();
+    }
+
+    function render() {
+        const lista = document.getElementById('lista');
+        const itens = JSON.parse(localStorage.getItem('nosso_controle_db') || '[]');
+        let total = 0;
+        lista.innerHTML = "";
+        itens.forEach(i => {
+            total += i.valor;
+            const dataBr = i.data.split('-').reverse().join('/');
+            lista.innerHTML += `
+                <div class="item-row">
+                    <div class="item-info">
+                        <span style="font-weight:600">${i.nome}</span>
+                        <span class="item-date">${dataBr}</span>
+                    </div>
+                    <span class="item-price">R$ ${i.valor.toFixed(2)}</span>
+                </div>`;
+        });
+        document.getElementById('total').innerText = `Total: R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+    }
+
+    function gerarPDF() {
+        const element = document.getElementById('pdf-area');
+        const opt = {
+            margin: 0.5,
+            filename: 'controle_financeiro.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, backgroundColor: '#1c1c1e' },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+
+    function limparTudo() {
+        if(confirm("Deseja apagar o histórico?")) {
+            localStorage.removeItem('nosso_controle_db');
+            render();
+        }
+    }
+    render();
+</script>
+</body>
+</html>
